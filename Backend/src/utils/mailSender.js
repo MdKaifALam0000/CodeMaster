@@ -1,10 +1,11 @@
 const nodemailer = require('nodemailer');
-const sgMail = require('@sendgrid/mail');
+// const sgMail = require('@sendgrid/mail');
 
 const mailSender = async (email, title, body, attachments = []) => {
   // ==========================================
-  // SENDGRID IMPLEMENTATION
+  // SENDGRID IMPLEMENTATION (COMMENTED OUT)
   // ==========================================
+  /*
   try {
     if (!process.env.SENDGRID_API_KEY) {
       throw new Error("SENDGRID_API_KEY environment variable is missing.");
@@ -32,21 +33,27 @@ const mailSender = async (email, title, body, attachments = []) => {
     console.error("❌ SendGrid Mail Sender Error:", error.response ? error.response.body : error.message);
     throw error;
   }
+  */
 
   // ==========================================
-  // NODEMAILER GMAIL IMPLEMENTATION (SAVED)
+  // NODEMAILER SMTP IMPLEMENTATION
   // ==========================================
-  /*
   try {
+    if (!process.env.MAIL_HOST || !process.env.MAIL_USER || !process.env.MAIL_PASS) {
+      throw new Error("MAIL_HOST, MAIL_USER, or MAIL_PASS environment variable is missing.");
+    }
+
     let transporter = nodemailer.createTransport({
-      service: "gmail",   
+      host: process.env.MAIL_HOST,
+      port: 465,
+      secure: true,
       auth: {
         user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS, 
+        pass: process.env.MAIL_PASS,
       },
     });
 
-    console.log("📧 Attempting to send email via NodeMailer to:", email);
+    console.log("Attempting to send email via NodeMailer to:", email);
 
     let info = await transporter.sendMail({
       from: `"CodeMaster" <${process.env.MAIL_USER}>`,
@@ -56,14 +63,13 @@ const mailSender = async (email, title, body, attachments = []) => {
       attachments: attachments,
     });
 
-    console.log("✅ Email sent successfully! Message ID:", info.messageId);
+    console.log("Email sent successfully! Message ID:", info.messageId);
     return info;
 
   } catch (error) {
-    console.error("❌ Mail Sender Error:", error.message);
+    console.error("Mail Sender Error:", error.message);
     throw error;
   }
-  */
 };
 
 module.exports = mailSender;
